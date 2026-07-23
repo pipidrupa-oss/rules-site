@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Правила чата</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #171616;
+      --muted: #68615c;
+      --paper: #fffaf2;
+      --panel: #ffffff;
+      --line: rgba(23, 22, 22, 0.11);
+      --warning: #e7a923;
+      --warning-soft: #fff0c4;
+      --ban: #d83c32;
+      --ban-soft: #ffe3df;
+      --teal: #159a8c;
+      --mint: #d8f5ec;
+      --violet: #6b55d9;
+      --shadow: 0 24px 70px rgba(42, 35, 28, 0.14);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(21, 154, 140, 0.16) 0 16rem, transparent 16.2rem),
+        linear-gradient(135deg, rgba(255, 240, 196, 0.78), transparent 32%),
+        repeating-linear-gradient(90deg, rgba(23, 22, 22, 0.03) 0 1px, transparent 1px 44px),
+        var(--paper);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      min-height: 78vh;
+      display: grid;
+      align-items: center;
+      padding: 52px 0 36px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.72fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 520px;
+      padding: clamp(28px, 5vw, 58px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.9), rgba(255, 250, 242, 0.72)),
+        linear-gradient(155deg, rgba(21, 154, 140, 0.15), rgba(216, 60, 50, 0.08));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy::before {
+      content: "";
+      position: absolute;
+      inset: auto -60px -92px auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: conic-gradient(from 130deg, var(--teal), var(--warning), var(--ban), var(--teal));
+      opacity: 0.18;
+    }
+
+    .kicker {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 26px;
+      padding: 9px 12px;
+      border: 1px solid rgba(21, 154, 140, 0.26);
+      border-radius: 999px;
+      color: #116b62;
+      background: rgba(216, 245, 236, 0.78);
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .signal {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--teal);
+      box-shadow: 0 0 0 6px rgba(21, 154, 140, 0.13);
+    }
+
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: clamp(2.5rem, 7vw, 6.6rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .hero-text {
+      max-width: 710px;
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      line-height: 1.72;
+    }
+
+    .hero-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 38px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fffaf2;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(23, 22, 22, 0.18);
+    }
+
+    .button.secondary {
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .button.secondary:hover {
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .stats-panel {
+      display: grid;
+      gap: 14px;
+      align-content: end;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .stat {
+      min-height: 124px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .stat strong {
+      display: block;
+      margin-bottom: 8px;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .stat.warning strong {
+      color: #b17700;
+    }
+
+    .stat.ban strong {
+      color: var(--ban);
+    }
+
+    .intro-note {
+      margin-top: 12px;
+      padding: 18px 20px;
+      border-left: 5px solid var(--teal);
+      background: rgba(216, 245, 236, 0.74);
+      color: #155e57;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .section-band {
+      padding: 54px 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: clamp(1.65rem, 4vw, 3.2rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      max-width: 440px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-weight: 600;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rule-group {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 14px 42px rgba(42, 35, 28, 0.08);
+    }
+
+    .rule-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .rule-group-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(255, 240, 196, 0.65), rgba(255, 255, 255, 0.72));
+    }
+
+    .ban-section .rule-group-header {
+      background: linear-gradient(90deg, rgba(255, 227, 223, 0.9), rgba(255, 255, 255, 0.72));
+    }
+
+    .number-badge {
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fffaf2;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 0.86rem;
+    }
+
+    .rule-group-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .rule-item {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rule-item:last-child {
+      border-bottom: 0;
+    }
+
+    .rule-code {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 20px;
+      color: #8f6a06;
+      font-family: "Unbounded", "Manrope", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--warning-soft);
+    }
+
+    .ban-section .rule-code {
+      color: var(--ban);
+      background: var(--ban-soft);
+    }
+
+    .rule-content {
+      padding: 18px 20px 20px;
+    }
+
+    .rule-content h4 {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      line-height: 1.38;
+    }
+
+    .rule-content p,
+    .rule-content li {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.62;
+    }
+
+    .rule-content p {
+      margin: 0;
+    }
+
+    .rule-content p + p,
+    .rule-content ul + p,
+    .rule-content p + ul {
+      margin-top: 10px;
+    }
+
+    .rule-content ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    .notice-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 24px 0 58px;
+    }
+
+    .notice {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(23, 22, 22, 0.93);
+      color: #fffaf2;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .footer {
+      padding: 28px 0 42px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        min-height: auto;
+        padding-top: 24px;
+      }
+
+      .hero-grid,
+      .rules-grid,
+      .notice-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy {
+        min-height: 470px;
+      }
+
+      .section-head {
+        display: grid;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page-shell {
+        width: min(100% - 20px, 1180px);
+      }
+
+      .hero-copy,
+      .stats-panel,
+      .stat,
+      .rule-content,
+      .notice {
+        padding: 16px;
+      }
+
+      .hero-copy {
+        min-height: 430px;
+      }
+
+      .hero-actions {
+        display: grid;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .rule-item {
+        grid-template-columns: 48px minmax(0, 1fr);
+      }
+
+      .rule-code {
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero page-shell">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div>
+            <p class="kicker"><span class="signal"></span> Правила сообщества</p>
+            <h1>Правила чата</h1>
+            <p class="hero-text">
+              Коротко и по делу: здесь собраны нарушения, за которые участник получает предупреждение или бан. Правила помогают держать чат читаемым, спокойным и безопасным для всех.
+            </p>
+          </div>
+          <div>
+            <div class="hero-actions">
+              <a class="button" href="#warnings">Предупреждения</a>
+              <a class="button secondary" href="#bans">Баны</a>
+            </div>
+            <div class="intro-note">Администрация рассматривает контекст ситуации и может применять наказания на свое усмотрение.</div>
+          </div>
+        </div>
+
+        <aside class="stats-panel" aria-label="Краткая сводка правил">
+          <div class="stat warning">
+            <strong>4</strong>
+            <span>раздела с нарушениями, за которые выдается предупреждение</span>
+          </div>
+          <div class="stat ban">
+            <strong>5</strong>
+            <span>пунктов с нарушениями, за которые возможен бан</span>
+          </div>
+          <div class="stat">
+            <strong>24/7</strong>
+            <span>правила действуют всегда, даже если модератор сейчас не в чате</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-band page-shell" id="warnings">
+      <div class="section-head">
+        <h2>Нарушения за предупреждение</h2>
+        <p>Предупреждение выдается за поведение и контент, которые мешают общению, создают хаос или нарушают границы сообщества.</p>
+      </div>
+
+      <div class="rules-grid">
+        <article class="rule-group">
+          <div class="rule-group-header">
+            <span class="number-badge">1.0</span>
+            <h3>Нарушения, мешающие нормальному общению</h3>
+          </div>
+          <div class="rule-list">
+            <div class="rule-item">
+              <span class="rule-code">1.1</span>
+              <div class="rule-content">
+                <h4>Флуд, спам, засорение чата и мусорный контент</h4>
+                <p>Повторяющиеся сообщения, чрезмерное количество символов, бессмысленные тексты.</p>
+                <p>Копирование или намеренное воспроизведение сообщений других участников с целью насмешки, дезинформации или создания хаоса.</p>
+                <p>Публикация явно неадекватного или бесполезного контента, мешающего нормальному общению.</p>
+                <p>Чрезмерная публикация неактуальных или бессмысленных видеороликов, не имеющих отношения к текущей теме обсуждения.</p>
+                <p>Отправка GIF-изображений без смысловой нагрузки и контекста: случайные или повторяющиеся гифки, не связанные с диалогом, а также бессмысленный вброс медиа в моменты затишья.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">1.2</span>
+              <div class="rule-content">
+                <h4>Конфликты, токсичное поведение и выдача себя за других</h4>
+                <p>Провокации, агрессия и неадекватное поведение.</p>
+                <p>Запрещено выдавать себя за других людей в корыстных целях или с целью насмешки и обмана.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">1.3</span>
+              <div class="rule-content">
+                <h4>Попрошайничество</h4>
+                <p>Запрещено попрошайничество в любом виде.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rule-group">
+          <div class="rule-group-header">
+            <span class="number-badge">2.0</span>
+            <h3>Нарушения, связанные с контентом</h3>
+          </div>
+          <div class="rule-list">
+            <div class="rule-item">
+              <span class="rule-code">2.1</span>
+              <div class="rule-content">
+                <h4>Запрещенная символика или откровенный контент</h4>
+                <p>Сообщение или профиль не должны содержать символику, связанную с нацизмом и другими запрещенными идеологиями.</p>
+                <p>Откровенный или провокационный контент, неуместный в чате, запрещен.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">2.2</span>
+              <div class="rule-content">
+                <h4>Спойлеры в чате и комментариях</h4>
+                <p>Запрещен любой вид спойлеров в чате или комментариях.</p>
+                <p>Исключение: если изображение или текст скрыты под спойлер, предупреждение не выдается.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rule-group">
+          <div class="rule-group-header">
+            <span class="number-badge">3.0</span>
+            <h3>Злоупотребление функционалом чата</h3>
+          </div>
+          <div class="rule-list">
+            <div class="rule-item">
+              <span class="rule-code">3.1</span>
+              <div class="rule-content">
+                <h4>Пинги и реакции</h4>
+                <p>Запрещен чрезмерный пинг участников без причины или не по делу.</p>
+                <p>Запрещено злоупотребление реакциями под сообщениями, если это мешает нормальному общению и чтению чата.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">3.2</span>
+              <div class="rule-content">
+                <h4>Злоупотребление опросами</h4>
+                <p>Запрещено создание опросов с активированной функцией добавления собственных вариантов ответа.</p>
+                <p>Предупреждение выдается создателю такого опроса и участникам, которые добавляют кастомные варианты.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rule-group">
+          <div class="rule-group-header">
+            <span class="number-badge">4.0</span>
+            <h3>Прочие нарушения</h3>
+          </div>
+          <div class="rule-list">
+            <div class="rule-item">
+              <span class="rule-code">4.1</span>
+              <div class="rule-content">
+                <h4>Политическая символика</h4>
+                <p>Запрещено размещение и распространение материалов, содержащих символику Z, O, V, а также изображений политических деятелей, включая Путина.</p>
+                <p>Исключение допускается только если материал является частью адекватной дискуссии и строго обоснован контекстом обсуждаемой темы.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">4.2</span>
+              <div class="rule-content">
+                <h4>Фурри-тематика</h4>
+                <p>Запрещена публикация любых материалов, связанных с фурри: арты, стикеры, мемы, игровые скины и персонажи.</p>
+                <p>Исключение: обычные игровые скриншоты, если в них нет фурри-подтекста или фетишизации. Правило не распространяется на оформление личного профиля.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-band page-shell ban-section" id="bans">
+      <div class="section-head">
+        <h2>Нарушения за бан</h2>
+        <p>Эти пункты считаются грубыми нарушениями. За них участник может быть заблокирован без дополнительных предупреждений.</p>
+      </div>
+
+      <div class="rules-grid">
+        <article class="rule-group full">
+          <div class="rule-group-header">
+            <span class="number-badge">5.0</span>
+            <h3>Нарушения, за которые вы получите бан</h3>
+          </div>
+          <div class="rule-list">
+            <div class="rule-item">
+              <span class="rule-code">5.1</span>
+              <div class="rule-content">
+                <h4>NSFW и шок-контент</h4>
+                <p>Строго запрещена публикация неприятного к восприятию контента, включая порнографию и изувеченные тела.</p>
+                <p>Исключение: если это обрезанная картинка с эротическим подтекстом, где не видно интимных частей тела, но суть понятна, выдается предупреждение по пункту 2.1, а не бан.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">5.2</span>
+              <div class="rule-content">
+                <h4>Твинки, мультиаккаунты и обход блокировки</h4>
+                <p>Запрещено находиться в чате с двух и более аккаунтов одновременно. Если у вас в чате несколько аккаунтов, вы должны добровольно покинуть чат с дополнительных профилей.</p>
+                <p>При обнаружении модерацией твинк будет заблокирован, а основной аккаунт останется в чате без наказания.</p>
+                <p>Блокировка распространяется на все аккаунты в двух случаях:</p>
+                <ul>
+                  <li>если правила были нарушены со второго аккаунта;</li>
+                  <li>если это обход блокировки, когда основа уже забанена за нарушения.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">5.3</span>
+              <div class="rule-content">
+                <h4>Реклама в чате или личных сообщениях</h4>
+                <p>Любая реклама строго запрещена.</p>
+                <p>К рекламе также приравнивается добавление участников в сторонние группы без согласия, публикация сообщений или скриншотов с прайсами и продажей аккаунтов, а также размещение ссылок на личные трансляции.</p>
+                <p>Исключения возможны только на усмотрение модерации.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">5.4</span>
+              <div class="rule-content">
+                <h4>Деанон и распространение личной информации</h4>
+                <p>Строго запрещена публикация чужих фотографий, номеров телефонов, адресов проживания и любых других личных данных без прямого согласия владельца.</p>
+                <p>В зависимости от тяжести нарушения, например при сливе только номера телефона без злого умысла, модерация может выдать предупреждение и мут вместо бана.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-code">5.5</span>
+              <div class="rule-content">
+                <h4>Хейт-рейды и призывы к спаму</h4>
+                <p>Запрещена организация рейдов, травли или призывы к массовому спаму.</p>
+                <p>Правило распространяется на атаки внутри нашего чата и на призывы рейдить сторонние группы, каналы или пользователей.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page-shell">
+      <div class="notice-strip">
+        <div class="notice">Администрация имеет полное право в любой момент поменять правила.</div>
+        <div class="notice">Незнание правил не освобождает от ответственности.</div>
+        <div class="notice">Администрация может закрыть глаза на мелкие или первые нарушения пользователей.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer page-shell">Последнее обновление правил: 24.07.2026</footer>
+</body>
+</html>
